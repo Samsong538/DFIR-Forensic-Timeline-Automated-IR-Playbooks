@@ -68,12 +68,12 @@ python3 vol.py -f ~/memdump.raw windows.netscan
 ```
 ![Network Inspection](Network-Inspections.png)
 
-* Result: Confirmed no active external network sockets were established by PID 4188.
+* Result: Confirmed target process PID 4188 had no open TCP/UDP sockets. Flagged unbound UDP sockets associated with a separate PowerShell process (PID 6252).
 
 
 * ## Key Takeaways
 
 *  Fileless Malware Detection: Living-off-the-land binaries (like PowerShell) bypass traditional disk scanning, requiring memory analysis for discovery.
 *  Obfuscation Analysis: De-anonymized Base64 command-line arguments using process context extraction.
-*  Resilient Extraction: Combining Volatility 3 plugins with raw binary string carving ensures complete artifact recovery even when PEB/heap blocks are paged out.
+*  Pivoting Around Memory Limitations: Learned how to identify and document paged-out process memory (PEB) when standard Volatility plugins (cmdline, dumpfiles, envars) encounter unmapped pages.
 
