@@ -66,7 +66,7 @@ echo "aGVsbG8=" | base64 -d
 ```
 python3 vol.py -f ~/memdump.raw windows.netscan
 ```
-![Network Inspection](Network-Inspection.png)
+![Network Inspection](Network-Inspections.png)
 
 * Result: Confirmed no active external network sockets were established by PID 4188.
 
