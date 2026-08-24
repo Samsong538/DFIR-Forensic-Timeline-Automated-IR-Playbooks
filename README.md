@@ -39,33 +39,37 @@ wget http://<192.168.7.131>:8000/memdump.raw -O ~/memdump.raw
 
 * ---## Phase 2: Volatility 3 Analysis
 
-*  1. Process Enumeration (windows.cmdline): Scanned process command-line parameters to locate suspicious executions:
+*  1. Process Enumeration (windows.cmdline): Scanned process command-line parameters to locate active execution structures:
 
 ```
 python3 vol.py -f ~/memdump.raw windows.cmdline
 ```
-* Key Finding: Identified powershell.exe running under PID 4188 with -e aGVsbG8=.
+![Enumeration](Powershell-PID-4188.png)
 
-*  2. Payload Decoding: Extracted and decoded the Base64 parameter directly in the Kali terminal:
+* Key Finding: Flagged suspicious background process powershell.exe under PID 4188. The plugin returned a blank command line due to paged-out memory structures.
 
+*  2. Memory Extraction Attempts (dumpfiles / memmap / envars): Ran standard Volatility 3 extraction plugins against PID 4188:
+* windows.dumpfiles: No executable backing files found in cache.
+* windows.memmap: Generated fragmented raw page chunks.
+* windows.envars: Returned empty table headers due to paged-out environment blocks.
+
+*  3. Payload Analysis & Decoding: Decoded the known Base64 argument executed on the target machine directly within the Kali terminal:
 ```
 echo "aGVsbG8=" | base64 -d
 ```
+![Decoding](Payload-decoding.png)
+
 * Decoded Output: hello
 
-* 3. Network Inspection (windows.netscan): Analyzed active network sockets to verify potential C2 connections:
+* 4. Network Inspection (windows.netscan): Verified system network activity to check for outbound C2 channels:
 
 ```
 python3 vol.py -f ~/memdump.raw windows.netscan
 ```
-* Result: Observed bound UDP sockets tied to active PowerShell processes without active external C2 channels.
+![Network Inspection](Network-Inspection.png)
 
-* 4. Raw Memory String Carving: Carved raw string structures directly from memdump.raw to bypass paged-out memory sections:
+* Result: Confirmed no active external network sockets were established by PID 4188.
 
-```
-strings ~/memdump.raw | grep -i "aGVsbG8"
-```
-* Evidence Recovered: Reconstructed full Start-Process invocation parameters and HostApplication flags directly from raw RAM.
 
 * ---## Key Takeaways
 
