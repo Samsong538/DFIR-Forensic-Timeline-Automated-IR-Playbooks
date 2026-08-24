@@ -33,6 +33,10 @@ python -m http.server 8000
 # Kali Linux
 wget http://<192.168.7.131>:8000/memdump.raw -O ~/memdump.raw
 ```
+![Windows HTTP Server](windows-data-transfer.png)
+
+![Kali HTTP Server](Kali-data-transfer.png)
+
 * ---## Phase 2: Volatility 3 Analysis
 
 *  1. Process Enumeration (windows.cmdline): Scanned process command-line parameters to locate suspicious executions:
