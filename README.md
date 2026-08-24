@@ -14,17 +14,20 @@ This lab demonstrates live memory acquisition on a target Windows 10 host and mo
 * ---## Phase 1: Payload Execution & Memory Acquisition
 * 1. Executed Obfuscated Command: Spawned a hidden PowerShell instance on the Windows target using a Base64 payload:
 
-```powershell.exe -nop -w hidden -e aGVsbG8=
+```
+powershell.exe -nop -w hidden -e aGVsbG8=
 ```
 
 * 2. Captured Live RAM: Used winpmem.exe as Administrator to acquire physical memory into a single image:
 
-```winpmem.exe acquire C:\memdump.raw
+```
+winpmem.exe acquire C:\memdump.raw
 ```
 
 * 3. Network Data Transfer: Hosted memdump.raw locally via Python HTTP server on Windows and pulled it to Kali via wget:
 
-```# Windows Target
+```
+# Windows Target
 python -m http.server 8000
 
 # Kali Linux
@@ -34,25 +37,29 @@ wget http://<192.168.7.131>:8000/memdump.raw -O ~/memdump.raw
 
 *  1. Process Enumeration (windows.cmdline): Scanned process command-line parameters to locate suspicious executions:
 
-```python3 vol.py -f ~/memdump.raw windows.cmdline
+```
+python3 vol.py -f ~/memdump.raw windows.cmdline
 ```
 * Key Finding: Identified powershell.exe running under PID 4188 with -e aGVsbG8=.
 
 *  2. Payload Decoding: Extracted and decoded the Base64 parameter directly in the Kali terminal:
 
-```echo "aGVsbG8=" | base64 -d
+```
+echo "aGVsbG8=" | base64 -d
 ```
 * Decoded Output: hello
 
 * 3. Network Inspection (windows.netscan): Analyzed active network sockets to verify potential C2 connections:
 
-```python3 vol.py -f ~/memdump.raw windows.netscan
+```
+python3 vol.py -f ~/memdump.raw windows.netscan
 ```
 * Result: Observed bound UDP sockets tied to active PowerShell processes without active external C2 channels.
 
 * 4. Raw Memory String Carving: Carved raw string structures directly from memdump.raw to bypass paged-out memory sections:
 
-```strings ~/memdump.raw | grep -i "aGVsbG8"
+```
+strings ~/memdump.raw | grep -i "aGVsbG8"
 ```
 * Evidence Recovered: Reconstructed full Start-Process invocation parameters and HostApplication flags directly from raw RAM.
 
