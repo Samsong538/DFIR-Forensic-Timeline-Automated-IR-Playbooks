@@ -11,7 +11,7 @@ This lab demonstrates live memory acquisition on a target Windows 10 host and mo
 * **Acquisition Tool:** WinPmem (v4.0.rc1)
 * **Forensics Framework:** Volatility 3 (v2.28.2)
 
-* ---## Phase 1: Payload Execution & Memory Acquisition
+* ## Phase 1: Payload Execution & Memory Acquisition
 * 1. Executed Obfuscated Command: Spawned a hidden PowerShell instance on the Windows target using a Base64 payload:
 
 ```
@@ -37,7 +37,7 @@ wget http://<192.168.7.131>:8000/memdump.raw -O ~/memdump.raw
 
 ![Kali HTTP Server](Kali-data-transfer.png)
 
-* ---## Phase 2: Volatility 3 Analysis
+* ## Phase 2: Volatility 3 Analysis
 
 *  1. Process Enumeration (windows.cmdline): Scanned process command-line parameters to locate active execution structures:
 
@@ -46,7 +46,7 @@ python3 vol.py -f ~/memdump.raw windows.cmdline
 ```
 ![Enumeration](Powershell-PID-4188.png)
 
-* Key Finding: Flagged suspicious background process powershell.exe under PID 4188. The plugin returned a blank command line due to paged-out memory structures.
+* Key Finding: Flagged suspicious background process powershell.exe under PID 4188. The plugin returned a blank command line (-) due to paged-out memory structures.
 
 *  2. Memory Extraction Attempts (dumpfiles / memmap / envars): Ran standard Volatility 3 extraction plugins against PID 4188:
 * windows.dumpfiles: No executable backing files found in cache.
@@ -55,7 +55,7 @@ python3 vol.py -f ~/memdump.raw windows.cmdline
 
 *  3. Payload Analysis & Decoding: Decoded the known Base64 argument executed on the target machine directly within the Kali terminal:
 ```
-echo "aGVsbG8=" | base64 -d
+echo "aGVsbG8=" | base64 -d echo
 ```
 ![Decoding](Payload-decoding.png)
 
@@ -71,7 +71,7 @@ python3 vol.py -f ~/memdump.raw windows.netscan
 * Result: Confirmed no active external network sockets were established by PID 4188.
 
 
-* ---## Key Takeaways
+* ## Key Takeaways
 
 *  Fileless Malware Detection: Living-off-the-land binaries (like PowerShell) bypass traditional disk scanning, requiring memory analysis for discovery.
 *  Obfuscation Analysis: De-anonymized Base64 command-line arguments using process context extraction.
